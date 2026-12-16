@@ -2,7 +2,11 @@
 
 赛事与户外活动监控已迁移至独立仓库：[biblioth/race-monitor](https://github.com/biblioth/race-monitor)。采集、定时任务、Worker、D1 和通知队列均独立运行，继续使用原飞书机器人。
 
-> **运行状态（2026-09-24）：Funyaks 已订到，监控现已暂停。** Cloudflare 不再请求 Funyaks 官网，GitHub 的 Funyaks 外部看门狗与周报工作流也已禁用。历史记录、通知配置和恢复能力均保留；大班楼监控继续运行。
+> **2026-12-16 更新** 共享 Worker 的定时任务已暂停。Funyaks 已订到，Ocean Extreme 已过截止时间，大班楼和赛事监控已迁出。GitHub 看门狗与周报仍停用。Worker、D1、队列和通知配置保留。
+>
+> 恢复前请核对目标日期、截止时间和对应项目的启用开关，再将 `cloudflare/wrangler.jsonc` 中的 `triggers.crons` 恢复为 `["* * * * *"]` 并部署。请勿重复启用已迁出的监控。
+
+## 暂停前的运行方式
 
 同一个 Cloudflare Worker 监控：
 
@@ -12,7 +16,7 @@
 
 生产 Worker：<https://funyaks-monitor.spicyao-lakewatch.workers.dev>
 
-当前生产设计以 Cloudflare 为主：
+原调度流程如下。
 
 ```text
 Cloudflare Cron（每分钟触发）
@@ -48,7 +52,7 @@ GitHub Actions（每 5 分钟，外部看门狗）
 - `/health` 对调度停止、官网连续失败、通知未配置或通知积压返回 HTTP 503；
 - GitHub 从 Cloudflare 外部做健康检查，在异常时运行独立兜底，并通过同一通知渠道发送一次去重后的异常/恢复消息。
 
-当前生产环境已经启用飞书、PushPlus 微信和 PushPlus Clawbot 三条通知路径。这能显著降低静默漏检概率，但任何公网服务、目标网站和通知平台都无法提供绝对零失败保证。
+暂停前已配置飞书、PushPlus 微信和 PushPlus Clawbot 三条通知路径。这能显著降低静默漏检概率，但任何公网服务、目标网站和通知平台都无法提供绝对零失败保证。
 
 ## 每周监控周报
 
